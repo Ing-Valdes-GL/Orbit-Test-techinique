@@ -1,0 +1,233 @@
+{
+  "info": {
+    "name": "Orbit API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "awa_token", "value": "" },
+    { "key": "paul_token", "value": "" },
+    { "key": "marie_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login - Awa (responsable projet A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('awa_token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"awa@orbit.cm\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Login - Paul (responsable projet B, membre projet A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('paul_token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"paul@orbit.cm\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Login - Marie (membre projet B uniquement)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('marie_token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"marie@orbit.cm\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Login - mauvais mot de passe (attendu 422)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"awa@orbit.cm\",\n  \"password\": \"faux\"\n}"
+            },
+            "url": "{{base_url}}/login"
+          }
+        },
+        {
+          "name": "Me - Awa",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{awa_token}}" }],
+            "url": "{{base_url}}/me"
+          }
+        },
+        {
+          "name": "Me - sans token (attendu 401)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/me"
+          }
+        },
+        {
+          "name": "Logout - Awa",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{awa_token}}" }],
+            "url": "{{base_url}}/logout"
+          }
+        },
+        {
+          "name": "Me - Awa apres logout (attendu 401)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{awa_token}}" }],
+            "url": "{{base_url}}/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projets",
+      "item": [
+        {
+          "name": "Liste - Awa (doit contenir uniquement projet A)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{awa_token}}" }],
+            "url": "{{base_url}}/projects"
+          }
+        },
+        {
+          "name": "Liste - Marie (doit contenir uniquement projet B)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{marie_token}}" }],
+            "url": "{{base_url}}/projects"
+          }
+        },
+        {
+          "name": "Consulter projet 1 - Marie (pas membre, attendu 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{marie_token}}" }],
+            "url": "{{base_url}}/projects/1"
+          }
+        },
+        {
+          "name": "Consulter projet 1 - Awa (responsable, attendu 200)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{awa_token}}" }],
+            "url": "{{base_url}}/projects/1"
+          }
+        },
+        {
+          "name": "Creer projet - Awa (attendu 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{awa_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Projet de test\",\n  \"description\": \"cree via Postman\"\n}"
+            },
+            "url": "{{base_url}}/projects"
+          }
+        },
+        {
+          "name": "Creer projet sans name (attendu 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{awa_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{base_url}}/projects"
+          }
+        },
+        {
+          "name": "Modifier projet 1 - Awa (responsable, attendu 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{awa_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Refonte site institutionnel\"\n}"
+            },
+            "url": "{{base_url}}/projects/1"
+          }
+        },
+        {
+          "name": "Modifier projet 2 - Marie (pas responsable, attendu 403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{marie_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Hack\"\n}" },
+            "url": "{{base_url}}/projects/2"
+          }
+        },
+        {
+          "name": "Supprimer projet 2 - Marie (pas responsable, attendu 403)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{marie_token}}" }],
+            "url": "{{base_url}}/projects/2"
+          }
+        }
+      ]
+    }
+  ]
+}
