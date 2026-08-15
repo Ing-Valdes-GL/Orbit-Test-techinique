@@ -89,20 +89,7 @@ renvoie 401.
 - **Controllers/Api** : courts, ils autorisent, délèguent la validation au Form Request,
   exécutent l'opération et renvoient une Resource.
 
-### Décisions Laravel à signaler (pas évidentes si on ne connaît pas le framework)
-
-- Le squelette Laravel 11+ n'inclut plus le trait `AuthorizesRequests` sur le contrôleur de
-  base : je l'ai rajouté dans `app/Http/Controllers/Controller.php` pour pouvoir utiliser
-  `$this->authorize()`.
-- Par défaut, le middleware `auth` tente de rediriger un invité non authentifié vers une
-  route nommée `login` (pensé pour une appli avec des vues). Une API pure n'a pas cette
-  route : je l'ai désactivé et j'ai forcé le rendu JSON sur `/api/*` dans
-  `bootstrap/app.php`, sinon un appel sans token plantait en 500 au lieu de répondre 401.
-- Les policies sont auto-découvertes par Laravel via la convention de nom
-  (`App\Models\Project` → `App\Policies\ProjectPolicy`), pas besoin de les enregistrer
-  manuellement.
-
----
+—-
 
 ## Hypothèses et limitations assumées
 
